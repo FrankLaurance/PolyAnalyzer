@@ -60,3 +60,4 @@ src-tauri/binaries/*
 # Data files
 datapath/*.rst
 datapath/*.txt
+AUTO_UPDATE.md
