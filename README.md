@@ -1,4 +1,4 @@
-# PolyAnalyzer 2.4.4
+# PolyAnalyzer 2.4.5
 
 [English](README_EN.md)
 
@@ -33,6 +33,12 @@ v2.4.4 修复：
 
 - Windows 桌面端 sidecar 的 stdin/stdout/stderr 统一使用 UTF-8，修复中文路径、文件名、预热通知或日志触发的 `invalid utf-8 sequence` 错误
 - 随安装包提供的 `poly` CLI 在 Windows 重定向管道下统一输出 UTF-8，确保中文 JSON、进度和错误信息可可靠解析
+
+v2.4.5 修复：
+
+- Mw 导出保留样品名中的点，避免 `sample.1`、`sample.2` 被截成同一个文件名
+- 同一次分析内，跨文件同名、特殊字符清理后同名及大小写／Unicode 差异均会添加唯一后缀，避免图片互相覆盖；相同输入顺序重复运行仍更新同名输出
+- 补充 7 项真实绘图回归测试，并同步中英文 CLI 与应用内使用说明
 
 前端通过 stdin/stdout JSON-RPC 调用 Python sidecar。分析进度包含 analyzer 和 request ID，避免多个标签页之间互相覆盖。
 
@@ -90,7 +96,7 @@ pnpm tauri build
 ## 版本同步
 
 ```bash
-./release.sh 2.4.4
+./release.sh 2.4.5
 ```
 
 脚本只同步版本字段，不创建 commit、Git tag 或 GitHub Release。它会更新：

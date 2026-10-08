@@ -1,4 +1,4 @@
-# PolyAnalyzer 2.4.4
+# PolyAnalyzer 2.4.5
 
 [中文](README.md)
 
@@ -33,6 +33,12 @@ v2.4.4 fixes:
 
 - The Windows desktop sidecar now uses UTF-8 for stdin, stdout, and stderr, preventing `invalid utf-8 sequence` errors from Chinese paths, filenames, warmup notifications, or logs
 - The packaged `poly` CLI now emits UTF-8 through redirected Windows pipes, keeping Chinese JSON, progress, and error output reliably machine-readable
+
+v2.4.5 fixes:
+
+- Mw exports preserve dots in sample names, preventing `sample.1` and `sample.2` from collapsing into the same filename
+- Duplicate names across inputs, sanitized-name collisions, and case or Unicode differences receive unique suffixes within one analysis; repeating the same input order updates the same outputs
+- Added seven regression tests using real figure exports and updated the bilingual CLI and built-in manual
 
 The React frontend communicates with the Python sidecar over stdin/stdout JSON-RPC. Progress notifications include an analyzer and request ID so tab activity remains isolated.
 
@@ -90,7 +96,7 @@ pnpm tauri build
 ## Version Synchronization
 
 ```bash
-./release.sh 2.4.4
+./release.sh 2.4.5
 ```
 
 The script synchronizes version fields only. It does not create a commit, Git tag, or GitHub Release. It updates:

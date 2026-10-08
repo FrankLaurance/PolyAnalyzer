@@ -98,6 +98,8 @@ poly gpc \
 
 Excel 导出中每个样品单独生成一张 Mw 分布图，PNG 以样品名命名；x 轴为分子量（10^LogM，log 刻度），归一化曲线与区间百分比算法与 `.rst` 版本一致，统计表取 Results 汇总表的 Mn/Mw/PDI。
 
+样品名中的点会保留，例如 `sample.1` 导出为 `sample.1.png`。同一次分析中，跨文件同名、非法字符替换后同名，以及仅大小写或 Unicode 组合方式不同的名称，按处理顺序添加 `__2`、`__3` 等后缀，避免覆盖；`.rst` 和 Excel 共用此规则。相同输入顺序重复运行会更新同名输出，不会不断累加后缀。
+
 ```bash
 poly mw --datadir ./datapath
 ```
@@ -303,7 +305,7 @@ poly mw --datadir ./datapath --file HR-D901B.rst --json --quiet
 本版本不注册全局 `PATH`，需要使用安装目录中的完整路径调用。
 
 **输出已存在怎么办？**  
-GPC 使用 `--overwrite` 覆盖同名输出。Mw 和 DSC 会按样品名覆盖同名图片或 CSV。
+GPC 使用 `--overwrite` 覆盖同名输出。Mw 会更新按上述命名规则生成的同名图片，同一次分析中的样品不会互相覆盖；DSC 会按样品名覆盖同名图片或 CSV。
 
 **CLI 会打开图形界面吗？**  
 不会。CLI 只处理数据、生成文件并输出路径。

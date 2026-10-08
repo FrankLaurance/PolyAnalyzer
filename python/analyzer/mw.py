@@ -8,6 +8,7 @@ All Streamlit dependencies have been removed; UI display is handled externally.
 import os
 import re
 import shutil
+import unicodedata
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -47,7 +48,7 @@ _INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*]')
 
 def _sanitize_sample_filename(name: str) -> str:
     """Make a sample name safe for use as an output filename."""
-    cleaned = _INVALID_FILENAME_CHARS.sub("_", str(name)).strip().strip(".")
+    cleaned = _INVALID_FILENAME_CHARS.sub("_", str(name)).strip().strip(" .")
     return cleaned or "sample"
 
 
@@ -85,6 +86,7 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
         self.mw: Optional[np.ndarray] = None
         self._plt: Any | None = None
         self._excel_sample: Any | None = None
+        self._output_name_keys: set[str] = set()
 
         # Settings manager
         default_setting: Dict[str, Any] = {
@@ -140,6 +142,19 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
     def clear_dir(self) -> None:  # type: ignore[override]
         """清空输出目录"""
         super().clear_dir(self.output_dir)
+
+    def _reserve_output_name(self, name: str) -> str:
+        """Allocate a basename across all inputs in this analysis, on any platform."""
+        basename = _sanitize_sample_filename(name)
+        candidate = basename
+        suffix = 2
+        while True:
+            key = unicodedata.normalize("NFC", candidate).casefold()
+            if key not in self._output_name_keys:
+                self._output_name_keys.add(key)
+                return candidate
+            candidate = f"{basename}__{suffix}"
+            suffix += 1
 
     # ------------------------------------------------------------------
     # Settings
@@ -499,10 +514,15 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
                 self._create_stats_table(fig, gs)
 
             # Save
-            result_name = os.path.splitext(self.filename)[0]
+            # Excel sample names are labels, not filenames with extensions.
+            result_name = (
+                self.filename if self.excel_samples is not None
+                else os.path.splitext(self.filename)[0]
+            )
             if not os.path.exists(self.output_dir):
                 os.makedirs(self.output_dir, exist_ok=True)
             if self.save_picture:
+                result_name = self._reserve_output_name(result_name)
                 plt.savefig(
                     os.path.join(self.output_dir, result_name + ".png"),
                     transparent=self.transparent_back,
@@ -519,6 +539,9 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
             return False
 
         self.file_list = self.selected_file
+        # Existing outputs may be replaced on a rerun; only this analysis's
+        # allocations participate in collision detection.
+        self._output_name_keys.clear()
         if self.progress_callback:
             self.progress_callback(0.01, "Preparing MW plot engine")
         self._plt = configure_plotting()
@@ -539,7 +562,7 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
                     for sample in self.excel_samples.values():
                         self._excel_sample = sample
                         self.title_name = sample.name
-                        self.filename = _sanitize_sample_filename(sample.name)
+                        self.filename = sample.name
                         self.preprocess()
                         self.draw_image()
                         processed_count += 1

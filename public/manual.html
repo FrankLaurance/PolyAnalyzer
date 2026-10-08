@@ -262,6 +262,7 @@
 1000000, 5000000, 10000000, 50000000</code></pre>
       <h3>输出</h3>
       <p>结果写入数据目录同级的 <code>Mw_output/</code>：每个 <code>.rst</code> 文件一张图（以文件名命名）；Excel 导出文件中的<b>每个样品</b>一张图（以样品名命名），x 轴为分子量（对数刻度），包含区间分布表与 Mn/Mw/PDI 统计表。</p>
+      <p>样品名中的点会保留。同一次分析内，跨文件同名或文件名清理、大小写及 Unicode 规范化后冲突的名称，按处理顺序添加 <code>__2</code>、<code>__3</code> 等后缀，避免图片互相覆盖。相同输入顺序再次运行会更新同名图片。</p>
 
       <h2 id="zh-5">5. DSC</h2>
       <h3>操作</h3>
@@ -442,6 +443,7 @@ poly clean --datadir ./datapath --yes</code></pre>
 1000000, 5000000, 10000000, 50000000</code></pre>
       <h3>Outputs</h3>
       <p>Results are written to <code>Mw_output/</code> next to the data directory: one figure per <code>.rst</code> file (named after the file), and <b>one figure per sample</b> for Excel exports (named after the sample). The x-axis is molecular weight on a log scale; the figure includes the segment table and the Mn/Mw/PDI stats table.</p>
+      <p>Dots in sample names are preserved. Within one analysis, names that collide across files or after filename cleanup, case folding or Unicode normalization receive <code>__2</code>, <code>__3</code> and subsequent suffixes in processing order, keeping every figure separate. Repeating the same input order updates the same figures.</p>
 
       <h2 id="en-5">5. DSC</h2>
       <h3>Workflow</h3>

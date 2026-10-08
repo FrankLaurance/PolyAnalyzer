@@ -98,6 +98,8 @@ The input directory must contain `.rst` or `.xls`/`.xlsx` files. Output is writt
 
 For Excel exports, each sample gets its own Mw distribution figure, saved as PNG named after the sample. The x-axis is molecular weight (10^LogM, log scale); the normalized curve and segment percentages use the same algorithm as the `.rst` version, and the stats table reads Mn/Mw/PDI from the Results summary sheet.
 
+Dots in sample names are preserved: `sample.1` exports as `sample.1.png`. Within one analysis, names that collide across files, after invalid-character replacement, or through case or Unicode normalization receive `__2`, `__3`, and subsequent suffixes in processing order. This rule is shared by `.rst` and Excel inputs. Repeating the same input order updates the same outputs rather than accumulating suffixes.
+
 ```bash
 poly mw --datadir ./datapath
 ```
@@ -302,7 +304,7 @@ Output:
 This version does not register a global `PATH` entry. Use the full path to the bundled CLI.
 
 **What if output already exists?**  
-Use `--overwrite` for GPC outputs with the same name. Mw and DSC overwrite files by sample name.
+Use `--overwrite` for GPC outputs with the same name. Mw updates existing figures under the naming rule above, while keeping samples within the same analysis separate. DSC overwrites files by sample name.
 
 **Does the CLI open the graphical app?**  
 No. It processes data, writes files, and prints result paths.
