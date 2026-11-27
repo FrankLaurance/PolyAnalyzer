@@ -332,13 +332,22 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
             raise ValueError("至少需要2个分割位置")
 
     def _calculate_segment_percentages(self) -> List[float]:
-        """计算各分子量区间的百分比"""
+        """Sum normalized slice weights in each half-open interval [lower, upper)."""
+        coordinates = self.mw
+        bounds = np.asarray(self.selectedpos, dtype=float)
+        if self.excel_samples is not None:
+            # Compare in the exported coordinate: 10**log10(5000), for example,
+            # can round below 5000 and put an exact boundary slice in the wrong bin.
+            coordinates = self._excel_sample.logm
+            positive = bounds > 0
+            log_bounds = np.full_like(bounds, -np.inf)
+            np.log10(bounds, out=log_bounds, where=positive)
+            bounds = log_bounds
+
         segment_percentages: List[float] = []
-        for segment_idx in range(len(self.selectedpos) - 1):
-            lower_bound = self.selectedpos[segment_idx]
-            upper_bound = self.selectedpos[segment_idx + 1]
-            mask = (self.mw < upper_bound) & (self.mw > lower_bound)
-            segment_sum = float(np.sum(self.norm[np.where(mask)]) * PERCENTAGE_FACTOR)
+        for lower_bound, upper_bound in zip(bounds[:-1], bounds[1:]):
+            mask = (coordinates >= lower_bound) & (coordinates < upper_bound)
+            segment_sum = float(np.sum(self.norm[mask]) * PERCENTAGE_FACTOR)
             segment_percentages.append(segment_sum)
         self.logger.debug(f"计算区间百分比: {segment_percentages}")
         return segment_percentages
@@ -411,24 +420,13 @@ class MolecularWeightAnalyzer(BaseAnalyzer):
         plt.title(result_name, pad=10, fontdict=font2)
 
     def _distribution_rows(self, segment_percentages: List[float]) -> List[List[str]]:
-        """构建分子量区间分布表行 — 每个区间一行，首区间标 `< 上限`。
-
-        ``segment_percentages`` 与 ``selectedpos`` 的区间一一对应
-        （区间 i 的边界为 ``selectedpos[i]`` 与 ``selectedpos[i + 1]``）。
-        """
+        """Label both bounds exactly; do not imply that a lower tail was included."""
         rows: List[List[str]] = []
-        for segment_idx in range(len(self.selectedpos) - 1):
-            upper = self.selectedpos[segment_idx + 1]
-            if segment_idx == 0:
-                range_label = "< " + self.transform_number(upper)
-            else:
-                range_label = (
-                    self.transform_number(self.selectedpos[segment_idx])
-                    + " ~ "
-                    + self.transform_number(upper)
-                )
-            percentage_text = "{:.2f}%".format(segment_percentages[segment_idx])
-            rows.append([range_label, percentage_text])
+        for lower, upper, percentage in zip(
+            self.selectedpos[:-1], self.selectedpos[1:], segment_percentages
+        ):
+            range_label = f"[{lower:,}, {upper:,})"
+            rows.append([range_label, f"{percentage:.2f}%"])
         return rows
 
     def _create_distribution_table(self, fig: Any, gs: Any, segment_percentages: List[float]) -> None:

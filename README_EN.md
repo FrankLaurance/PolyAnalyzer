@@ -1,6 +1,8 @@
-# PolyAnalyzer 2.4.5
+# PolyAnalyzer 2.4.6
 
 [中文](README.md)
+
+v2.4.6: Fix missing boundary slices in Mw analysis. Ranges include the lower bound and exclude the upper bound.
 
 PolyAnalyzer is a Tauri v2, React, and Python sidecar desktop application for polymer characterization data.
 
@@ -96,7 +98,7 @@ pnpm tauri build
 ## Version Synchronization
 
 ```bash
-./release.sh 2.4.5
+./release.sh 2.4.6
 ```
 
 The script synchronizes version fields only. It does not create a commit, Git tag, or GitHub Release. It updates:

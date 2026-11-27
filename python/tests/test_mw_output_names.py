@@ -8,6 +8,7 @@ import unicodedata
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -94,6 +95,52 @@ class MwOutputNameTests(unittest.TestCase):
         )
         self.assertEqual(
             {"same.png", "same__2.png"}, self.run_analysis(["same.rst", "batch.xlsx"])
+        )
+
+    def test_rst_cutoffs_cover_each_slice_once_and_do_not_renormalize(self):
+        (self.data / "bounds.rst").write_text(
+            "Sample Name\tRST sample\n<MW_Averages>\nheader1\nheader2\n"
+            "Peak1\t100\t100\t100\t100\t100\t100\t1.5\n"
+            "</MW_Averages>\n<Slice_Table>\nPeak 1\n"
+            "0\t1\t0.10\t3\t1000\t0\n"
+            "1\t1\t0.20\t3\t2000\t0\n"
+            "2\t1\t0.30\t3\t5000\t0\n"
+            "3\t1\t0.15\t3\t10000\t0\n"
+            "4\t1\t0.25\t3\t20000\t0\n</Slice_Table>\n",
+            encoding="ascii",
+        )
+        self.analyzer.selectedpos = [2000, 5000, 10000, 20000]
+        with patch.object(self.analyzer, "_plot_data", wraps=self.analyzer._plot_data) as plot:
+            self.assertEqual({"bounds.png"}, self.run_analysis(["bounds.rst"]))
+        percentages = plot.call_args.args[1]
+        np.testing.assert_allclose(percentages, [20, 30, 15])
+        self.assertEqual(
+            [
+                ["[2,000, 5,000)", "20.00%"],
+                ["[5,000, 10,000)", "30.00%"],
+                ["[10,000, 20,000)", "15.00%"],
+            ],
+            self.analyzer._distribution_rows(percentages),
+        )
+
+    def test_excel_boundary_uses_log_coordinate_and_preserves_slice_weights(self):
+        threshold = float(np.log10(5000.0))
+        pd.DataFrame({
+            # Exact text round-trips these exported LogM values through Excel.
+            "LogM": ["3", repr(threshold), "5"],
+            "resin MMD": [8, 6, 1],
+        }).to_excel(self.data / "bounds.xlsx", sheet_name="Data", index=False)
+        self.analyzer.selectedpos = [0, 5000, 1000000]
+        with patch.object(self.analyzer, "_plot_data", wraps=self.analyzer._plot_data) as plot:
+            self.assertEqual({"resin.png"}, self.run_analysis(["bounds.xlsx"]))
+        # For the unequal LogM grid, the slice widths are d1, 1.0, d2.
+        # The point at the divider belongs to the right irrespective of the
+        # rounding direction when transforming LogM to Mw for the plot.
+        left = 8 * (threshold - 3)
+        right = 6 + (5 - threshold)
+        np.testing.assert_allclose(
+            plot.call_args.args[1],
+            np.array([left, right]) * 100 / (left + right),
         )
 
     def test_rerun_reuses_names_and_preserves_unrelated_outputs(self):

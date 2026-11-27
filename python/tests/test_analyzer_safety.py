@@ -258,10 +258,10 @@ class MwTableTests(unittest.TestCase):
 
         # 10 个边界 → 9 个区间必须全部出现
         self.assertEqual(9, len(rows))
-        self.assertEqual(["< 5.0 × 10$^3$", "1.00%"], rows[0])
-        self.assertEqual(["5.0 × 10$^3$ ~ 1.0 × 10$^4$", "2.00%"], rows[1])
+        self.assertEqual(["[0, 5,000)", "1.00%"], rows[0])
+        self.assertEqual(["[5,000, 10,000)", "2.00%"], rows[1])
         # 最后一个区间不再缺失，且百分比与区间对齐
-        self.assertEqual(["1.0 × 10$^7$ ~ 5.0 × 10$^7$", "9.00%"], rows[8])
+        self.assertEqual(["[10,000,000, 50,000,000)", "9.00%"], rows[8])
 
     def test_stats_rows_use_each_samples_own_values(self):
         with tempfile.TemporaryDirectory() as temp_dir:

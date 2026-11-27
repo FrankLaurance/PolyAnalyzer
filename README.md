@@ -1,6 +1,8 @@
-# PolyAnalyzer 2.4.5
+# PolyAnalyzer 2.4.6
 
 [English](README_EN.md)
+
+v2.4.6：修复 Mw 分段漏掉边界采样格的问题；区间包含下界、不包含上界。
 
 PolyAnalyzer 是一个基于 Tauri v2、React 和 Python sidecar 的桌面分析工具，用于处理高分子表征数据。
 
@@ -96,7 +98,7 @@ pnpm tauri build
 ## 版本同步
 
 ```bash
-./release.sh 2.4.5
+./release.sh 2.4.6
 ```
 
 脚本只同步版本字段，不创建 commit、Git tag 或 GitHub Release。它会更新：
